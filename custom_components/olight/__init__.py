@@ -16,7 +16,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .const import CONF_DEVICE_ID, CONF_LOCAL_KEY, DOMAIN
 from .coordinator import OstationCoordinator
-from .entity import station_device_info
+from .entity import station_device_fields
 from .tuya_client import HEARTBEAT_INTERVAL, OstationClient
 
 PLATFORMS: list[Platform] = [
@@ -48,7 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: OlightConfigEntry) -> bo
     # (via_device_id). The old DeviceInfo(via_device=...) identifier tuple is deprecated and slated
     # for removal in HA 2027.8.
     station_device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **station_device_info(entry)
+        config_entry_id=entry.entry_id, **station_device_fields(entry)
     )
     coordinator.station_device_id = station_device.id
     # The station drops a quiet socket well inside the poll interval; a keep-alive on HA's own

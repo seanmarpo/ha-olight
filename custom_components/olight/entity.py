@@ -11,19 +11,28 @@ from .coordinator import OstationCoordinator
 from .protocol import SLOT_LABELS, SLOT_SIZE, SlotState
 
 
-def station_device_info(entry: ConfigEntry) -> DeviceInfo:
-    """The station as a single Home Assistant device.
+def station_device_fields(entry: ConfigEntry) -> dict:
+    """The station's device-registry fields, as plain keyword arguments.
 
     Identifiers are keyed on the Tuya device id, which survives the station changing IP — keying on
     the host would orphan the device and its history the moment DHCP moved it.
+
+    Kept as a plain dict so it can be splatted into DeviceRegistry.async_get_or_create: DeviceInfo
+    became a dataclass in HA 2026.12 and unpacking it is deprecated (removed in 2027.12), while the
+    replacement async_get_or_create_from_info doesn't exist on the older releases we support.
     """
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.data[CONF_DEVICE_ID])},
-        name=entry.title,
-        manufacturer=MANUFACTURER,
-        model=entry.data.get(CONF_MODEL, DEFAULT_MODEL),
-        serial_number=entry.data[CONF_DEVICE_ID],
-    )
+    return {
+        "identifiers": {(DOMAIN, entry.data[CONF_DEVICE_ID])},
+        "name": entry.title,
+        "manufacturer": MANUFACTURER,
+        "model": entry.data.get(CONF_MODEL, DEFAULT_MODEL),
+        "serial_number": entry.data[CONF_DEVICE_ID],
+    }
+
+
+def station_device_info(entry: ConfigEntry) -> DeviceInfo:
+    """The station as a single Home Assistant device."""
+    return DeviceInfo(**station_device_fields(entry))
 
 
 def slot_device_info(entry: ConfigEntry, slot: int, station_device_id: str) -> DeviceInfo:
